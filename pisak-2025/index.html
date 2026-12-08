@@ -1295,7 +1295,7 @@ function isLand(){return window.innerHeight<520&&window.innerWidth>window.innerH
 function cam(kind,hasPanel){ var _hp=hasPanel;
   if(kind==='region') return {center:[16.74,43.40],zoom:isMobile()?8.6:9.35,pitch:38,bearing:0,padding:{top:0,bottom:0,left:0,right:0}};
   var pad=padd(_hp);
-  if(kind==='ign') return {center:[16.8630,43.4045],zoom:isMobile()?14.4:15.0,pitch:60,bearing:10,padding:pad}; if(kind==='gap'){ var W_=window.innerWidth,H_=window.innerHeight, gp=isMobile()?pad:{top:130,bottom:Math.round(H_*0.18),left:Math.round(Math.min(W_*0.38,680)+40),right:60}; var gb=[[16.80,43.398],[16.902,43.418]]; var gw=(gb[1][0]-gb[0][0])*111320*Math.cos(43.406*Math.PI/180); var gaw=(W_-gp.left-gp.right)*(isMobile()?1.25:1); var gz=Math.log2(40075016.686*Math.cos(43.406*Math.PI/180)*gaw/(512*gw))-0.1; return {center:[(gb[0][0]+gb[1][0])/2,(gb[0][1]+gb[1][1])/2],zoom:gz,pitch:64,bearing:6,padding:gp}; }
+  if(kind==='ign') return {center:[16.8630,43.4045],zoom:isMobile()?14.4:15.0,pitch:60,bearing:10,padding:pad}; if(kind==='gap'){ var W_=window.innerWidth,H_=window.innerHeight, gp=isMobile()?pad:{top:130,bottom:Math.round(H_*0.18),left:Math.round(Math.min(W_*0.38,680)+40),right:60}; var gb=[[16.848,43.400],[16.900,43.414]]; var gw=(gb[1][0]-gb[0][0])*111320*Math.cos(43.406*Math.PI/180); var gaw=(W_-gp.left-gp.right)*(isMobile()?1.25:1); var gz=Math.log2(40075016.686*Math.cos(43.406*Math.PI/180)*gaw/(512*gw))-0.1; return {center:[(gb[0][0]+gb[1][0])/2,(gb[0][1]+gb[1][1])/2],zoom:gz,pitch:58,bearing:0,padding:gp}; }
   var b=kind==='scarW'?[[16.775,43.398],[16.86947,43.413807]]:SCARB;
   var widthM=(b[1][0]-b[0][0])*111320*Math.cos(43.406*Math.PI/180);
   var availW=(window.innerWidth-pad.left-pad.right)*(isMobile()?1.25:1);
