@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>FlEvo · Κονσόλα αδειών</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/assets/type.css?v=16">
+<style>
+:root{--bg:#0c0e11;--p1:#14171c;--p2:#1b1f26;--ln:#2a3039;--tx:#e8ecf1;--mu:#8b95a3;--acc:#c6ff00;--acc2:#29e3ff;--warn:#ff9a1f;--bad:#ff3b5c;--ok:#3dff9a;
+--f:"Manrope","Helvetica Neue",Arial,sans-serif;--fd:"Space Grotesk","Manrope",Arial,sans-serif;--fm:"Geist Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html,body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font:14px/1.45 var(--f)}
+body{background-image:linear-gradient(rgba(198,255,0,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(198,255,0,.035) 1px,transparent 1px);background-size:32px 32px}
+button,input,select,textarea{font:inherit;color:inherit}
+.hid{display:none!important}
+.btn{background:var(--p2);border:1px solid var(--ln);border-radius:4px;padding:8px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--acc)}.btn.pri{background:var(--acc);color:#0c0e11;border-color:var(--acc)}.btn.pri:hover{filter:brightness(1.08)}
+.btn.bad{color:var(--bad)}.btn.sm{padding:5px 10px;font-size:12.5px}.btn:disabled{opacity:.45;cursor:default}
+input,select,textarea{background:#0f1216;border:1px solid var(--ln);border-radius:4px;padding:8px 10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc2)}
+label.f{display:block;font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin:0 0 12px}label.f>*{margin-top:5px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--tx)}
+.mono{font-family:var(--fm)}
+/* κλείδωμα */
+#lock{min-height:100vh;display:grid;place-items:center;padding:20px}
+.box{background:var(--p1);border:1px solid var(--ln);border-top:3px solid var(--acc);border-radius:6px;padding:28px;width:min(440px,100%)}
+.box h1{font:700 22px var(--fd);margin:0 0 4px}.box p{color:var(--mu);margin:0 0 18px}
+.err{color:var(--bad);min-height:20px;font-size:13px;margin:4px 0 10px}
+.brand{display:flex;align-items:center;gap:10px;font:700 13px var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:18px}
+.brand i{width:12px;height:12px;background:var(--acc);box-shadow:0 0 14px var(--acc)}
+/* εφαρμογή */
+header.top{position:sticky;top:0;z-index:5;background:rgba(12,14,17,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--ln)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+.top .wrap{display:flex;align-items:center;gap:14px;height:58px}.top .brand{margin:0}
+.sync{margin-left:auto;font:12px var(--fm);color:var(--mu)}.sync b{color:var(--ok);font-weight:500}.sync b.w{color:var(--warn)}.sync b.e{color:var(--bad)}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:22px 0}
+.tile{background:var(--p1);border:1px solid var(--ln);border-left:3px solid var(--c,var(--acc));border-radius:4px;padding:14px 16px}
+.tile .n{font:700 30px/1 var(--fd);color:var(--c,var(--acc))}.tile .l{font-size:12px;color:var(--mu);margin-top:6px;text-transform:uppercase;letter-spacing:.05em}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar input,.bar select{width:auto}.bar .sp{flex:1}
+.tw{overflow-x:auto;background:var(--p1);border:1px solid var(--ln);border-radius:4px}
+table{width:100%;border-collapse:collapse;min-width:980px}
+th{font:600 11px var(--fm);color:var(--mu);text-transform:uppercase;letter-spacing:.07em;text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln);background:var(--p2)}
+td{padding:10px 12px;border-bottom:1px solid #20252d;vertical-align:middle}tr.r{cursor:pointer}tr.r:hover td{background:#191d23}
+td .s{display:block;font-size:12px;color:var(--mu)}
+.tag{display:inline-block;font:600 11px var(--fm);padding:3px 7px;border-radius:3px;border:1px solid currentColor;text-transform:uppercase;letter-spacing:.05em}
+.t-demo{color:var(--acc2)}.t-lic{color:var(--acc)}
+.st-ok{color:var(--ok)}.st-soon{color:var(--warn)}.st-exp{color:var(--bad)}.st-rev{color:var(--mu)}
+.days{font:600 15px var(--fd)}.meter{height:4px;background:#232830;border-radius:2px;margin-top:4px;width:90px}.meter i{display:block;height:100%;border-radius:2px;background:currentColor}
+.empty{padding:40px;text-align:center;color:var(--mu)}
+.prods{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 18px}.chip{font-size:12px;color:var(--mu);border:1px solid var(--ln);border-radius:20px;padding:4px 10px}.chip b{color:var(--tx)}
+/* πλευρικό */
+#side{position:fixed;inset:0;z-index:20;display:flex;justify-content:flex-end;background:rgba(0,0,0,.55)}
+#side .pn{width:min(520px,100%);height:100%;overflow:auto;background:var(--p1);border-left:3px solid var(--acc);padding:22px}
+.pn h2{font:700 20px var(--fd);margin:0 0 2px}.pn .sub{color:var(--mu);margin-bottom:18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.keybox{background:#0f1216;border:1px dashed var(--acc);border-radius:4px;padding:12px;display:flex;align-items:center;gap:10px;margin:0 0 16px}
+.keybox .mono{font-size:18px;color:var(--acc);letter-spacing:.06em;flex:1}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.sec{font:600 11px var(--fm);color:var(--mu);text-transform:uppercase;letter-spacing:.08em;border-top:1px solid var(--ln);padding-top:14px;margin:18px 0 10px}
+.log{font-size:12.5px;color:var(--mu)}.log div{padding:3px 0;border-bottom:1px solid #20252d}.log b{color:var(--tx);font-weight:500;font-family:var(--fm);font-size:11.5px;margin-right:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--acc);color:#0c0e11;font-weight:700;padding:10px 18px;border-radius:4px;z-index:40;box-shadow:0 0 24px rgba(198,255,0,.4)}
+.hint{font-size:12.5px;color:var(--mu)}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div id="lock"><div class="box" id="lockBox"></div></div>
+<div id="app" class="hid">
+  <header class="top"><div class="wrap"><div class="brand"><i></i>FlEvo · Κονσόλα αδειών</div>
+    <div class="sync" id="sync"></div>
+    <button class="btn sm" id="bSet">Ρυθμίσεις</button><button class="btn sm" id="bLock">Κλείδωμα</button></div></header>
+  <main class="wrap">
+    <div class="tiles" id="tiles"></div>
+    <div class="prods" id="prods"></div>
+    <div class="bar">
+      <input id="q" placeholder="Αναζήτηση πελάτη, κλειδιού, σημείωσης…" style="min-width:260px">
+      <select id="fP"></select>
+      <select id="fT"><option value="">Όλοι οι τύποι</option><option value="demo">Επιδείξεις</option><option value="lic">Ετήσιες άδειες</option></select>
+      <select id="fS"><option value="act">Ενεργά και σε λήξη</option><option value="">Όλα</option><option value="exp">Έληξαν</option><option value="rev">Ακυρωμένα</option></select>
+      <span class="sp"></span><button class="btn pri" id="bNew">+ Νέο κλειδί</button>
+    </div>
+    <div class="tw"><table><thead><tr><th>Πελάτης</th><th>Πλατφόρμα</th><th>Τύπος</th><th>Κλειδί</th><th>Έκδοση</th><th>Λήξη</th><th>Ημέρες</th><th>Κατάσταση</th><th>Αξία</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p class="hint" style="margin:14px 0 40px">Κάθε αλλαγή δημοσιεύεται αυτόματα στο flevoltd.com και ισχύει σε 1–2 λεπτά. Οι πλατφόρμες ελέγχουν το κλειδί κατά το άνοιγμα και κάθε 30 λεπτά.</p>
+  </main>
+</div>
+<div id="side" class="hid"><div class="pn" id="pn"></div></div>
+<script>
+(()=>{
+'use strict';
+const REPO='nkamakiotis/flevoltd-site', BR='main', PUB='keys.json', VAULT='admin/vault.json', IT=600000;
+const CONTACT='Νίκος Καμακιώτης\nFlEvo Ltd · nka@flevoltd.com · +357 99693146';
+const DEF_PRODUCTS=[{id:'eia',name:'EIA Accelerator'},{id:'ohs',name:'Εκτίμηση επαγγελματικού κινδύνου'},{id:'cctv',name:'Έλεγχος καμερών (GDPR)'}];
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const te=new TextEncoder(), td=new TextDecoder();
+const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const today=()=>new Date().toISOString().slice(0,10);
+const addDays=(d,n)=>{const x=new Date((d||today())+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const addYear=d=>{const x=new Date((d||today())+'T12:00:00');x.setFullYear(x.getFullYear()+1);return x.toISOString().slice(0,10)};
+const fmtD=d=>d?d.split('-').reverse().join('/'):'—';
+const daysLeft=d=>Math.ceil((new Date(d+'T23:59:59')-Date.now())/864e5);
+const keyNorm=k=>String(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newKey(){const r=crypto.getRandomValues(new Uint8Array(12));let s='';for(let i=0;i<12;i++){s+=AL[r[i]%32];if(i%4==3&&i<11)s+='-'}return 'FLEVO-'+s}
+async function keyHash(prod,k){return hex(await crypto.subtle.digest('SHA-256',te.encode('flevo|'+prod+'|'+keyNorm(k))))}
+async function encClient(name,k){const kb=await crypto.subtle.digest('SHA-256',te.encode('flevo-c|'+keyNorm(k)));const ck=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['encrypt']);const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},ck,te.encode(name));const o=new Uint8Array(12+ct.byteLength);o.set(iv);o.set(new Uint8Array(ct),12);return b64(o)}
+async function deriveKey(pw,salt,it){const bk=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},bk,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+
+let S=null, CK=null, SALT=null, SHA={}, saveT=null, busy=false, again=false, lastPubTs=0, idleT=null;
+const LSK='flevo_vault_cache';
+
+/* ---------- GitHub ---------- */
+async function gh(method,path,body){
+  const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path+(method==='GET'?'?ref='+BR+'&t='+Date.now():''),{method,headers:{Authorization:'Bearer '+S.token,Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  if(method==='GET'&&r.status===404)return null;
+  if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error(r.status+' '+m)}
+  return r.json();
+}
+async function ghPut(path,text,msg){
+  if(SHA[path]===undefined){const g=await gh('GET',path);SHA[path]=g?g.sha:null}
+  const b={message:msg,content:b64(te.encode(text)),branch:BR};if(SHA[path])b.sha=SHA[path];
+  try{const j=await gh('PUT',path,b);SHA[path]=j.content.sha}
+  catch(e){if(/^409|^422/.test(e.message)){delete SHA[path];const g=await gh('GET',path);SHA[path]=g?g.sha:null;if(SHA[path])b.sha=SHA[path];const j=await gh('PUT',path,b);SHA[path]=j.content.sha}else throw e}
+}
+
+/* ---------- κρυπτογραφημένο αρχείο ---------- */
+async function sealVault(){const iv=crypto.getRandomValues(new Uint8Array(12));S.ts=Date.now();const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},CK,te.encode(JSON.stringify(S)));return {v:1,kdf:'PBKDF2-SHA256',it:IT,salt:b64(SALT),iv:b64(iv),data:b64(ct),ts:S.ts}}
+async function openVault(v,pw){SALT=unb64(v.salt);CK=await deriveKey(pw,SALT,v.it||IT);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv)},CK,unb64(v.data));return JSON.parse(td.decode(pt))}
+async function fetchVault(){
+  let site=null;try{const r=await fetch('/'+VAULT+'?t='+Date.now(),{cache:'no-store'});if(r.ok)site=await r.json()}catch(e){}
+  let loc=null;try{loc=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}
+  if(site&&loc)return (loc.ts||0)>(site.ts||0)?loc:site;return site||loc;
+}
+async function buildPublic(){
+  const keys=[];
+  for(const r of S.keys){if(r.revoked)continue;const e={h:r.h,prod:r.prod,t:r.type,until:r.until};if(r.key)e.c=await encClient(r.client,r.key);else e.client=r.client;keys.push(e)}
+  return {v:2,note:'FlEvo — κλειδιά πρόσβασης (μόνο αποτυπώματα)',ts:Date.now(),keys};
+}
+
+/* ---------- αποθήκευση και δημοσίευση ---------- */
+function setSync(t,c){$('#sync').innerHTML='<b class="'+(c||'')+'">●</b> '+esc(t)}
+function save(){try{}finally{clearTimeout(saveT);setSync('Αλλαγές προς δημοσίευση…','w');saveT=setTimeout(publish,700)}}
+async function publish(){
+  if(busy){again=true;return}busy=true;
+  try{
+    setSync('Δημοσίευση…','w');
+    const pub=await buildPublic(), vault=await sealVault();
+    try{localStorage.setItem(LSK,JSON.stringify(vault))}catch(e){}
+    await ghPut(PUB,JSON.stringify(pub,null,1)+'\n','Ενημέρωση κλειδιών');
+    await ghPut(VAULT,JSON.stringify(vault)+'\n','Ενημέρωση αρχείου κονσόλας');
+    lastPubTs=pub.ts;const t=new Date().toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'});
+    setSync('Δημοσιεύτηκε '+t+' · ενεργοποιείται στον ιστότοπο…','w');watchLive(pub.ts,t);
+  }catch(e){setSync('Η δημοσίευση απέτυχε ('+e.message+'). Ελέγξτε το token στις Ρυθμίσεις.','e')}
+  busy=false;if(again){again=false;publish()}
+}
+async function watchLive(ts,t){for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,10000));if(ts!==lastPubTs)return;try{const j=await (await fetch('/'+PUB+'?t='+Date.now(),{cache:'no-store'})).json();if(j.ts>=ts){setSync('Ενεργό στον ιστότοπο · '+t);return}}catch(e){}}setSync('Δημοσιεύτηκε '+t+' · ο ιστότοπος καθυστερεί να ενημερωθεί','w')}
+
+/* ---------- οθόνες εισόδου ---------- */
+function lockScreen(html){$('#app').classList.add('hid');$('#side').classList.add('hid');$('#lock').classList.remove('hid');$('#lockBox').innerHTML='<div class="brand"><i></i>FlEvo · Κονσόλα αδειών</div>'+html}
+async function start(){
+  const v=await fetchVault();
+  if(!v){return setup()}
+  lockScreen(`<h1>Είσοδος</h1><p>Πληκτρολογήστε τον κωδικό της κονσόλας.</p><label class="f">Κωδικός<input type="password" id="pw" autocomplete="current-password"></label><div class="err" id="er"></div><button class="btn pri" id="go" style="width:100%">Ξεκλείδωμα</button>`);
+  const go=async()=>{$('#go').disabled=true;$('#er').textContent='Έλεγχος…';try{S=await openVault(v,$('#pw').value);S.products=S.products||DEF_PRODUCTS.slice();open_()}catch(e){$('#er').textContent='Λάθος κωδικός.';$('#go').disabled=false}};
+  $('#go').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};$('#pw').focus();
+}
+function setup(){
+  lockScreen(`<h1>Αρχική ρύθμιση</h1><p>Ορίστε τον κωδικό της κονσόλας και επικολλήστε το token του GitHub. Αυτό γίνεται μία φορά.</p>
+  <label class="f">Νέος κωδικός (τουλάχιστον 12 χαρακτήρες)<input type="password" id="p1" autocomplete="new-password"></label>
+  <label class="f">Επανάληψη κωδικού<input type="password" id="p2" autocomplete="new-password"></label>
+  <label class="f">Token του GitHub<input id="tk" class="mono" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+  <div class="err" id="er"></div><button class="btn pri" id="go" style="width:100%">Δημιουργία κονσόλας</button>`);
+  $('#go').onclick=async()=>{
+    const p1=$('#p1').value,p2=$('#p2').value,tk=$('#tk').value.trim();
+    if(p1.length<12)return $('#er').textContent='Ο κωδικός πρέπει να έχει τουλάχιστον 12 χαρακτήρες.';
+    if(p1!==p2)return $('#er').textContent='Οι δύο κωδικοί δεν ταιριάζουν.';
+    if(tk.length<20)return $('#er').textContent='Επικολλήστε ολόκληρο το token.';
+    $('#go').disabled=true;$('#er').textContent='Έλεγχος token…';
+    S={v:1,token:tk,products:DEF_PRODUCTS.slice(),keys:[]};
+    try{
+      const g=await gh('GET',PUB);
+      if(g){SHA[PUB]=g.sha;const j=JSON.parse(td.decode(unb64(g.content.replace(/\s/g,''))));
+        for(const e of j.keys||[])S.keys.push({id:crypto.randomUUID(),key:'',h:e.h,client:e.client||'(χωρίς όνομα)',prod:e.prod||'eia',type:e.t||'demo',issued:e.issued||'',until:e.until,revoked:!!e.revoked,price:'',email:'',phone:'',contact:'',seats:'',notes:'Μεταφέρθηκε από το παλιό αρχείο· το κλειδί δεν είναι αποθηκευμένο εδώ.',log:[[today(),'Μεταφορά']]})}
+      SALT=crypto.getRandomValues(new Uint8Array(16));CK=await deriveKey(p1,SALT,IT);
+      await publish();if(/απέτυχε/.test($('#sync').textContent))throw new Error($('#sync').textContent);
+      open_();
+    }catch(e){$('#er').textContent='Το token δεν λειτούργησε: '+e.message;$('#go').disabled=false;S=null}
+  };
+}
+function open_(){$('#lock').classList.add('hid');$('#app').classList.remove('hid');if(!$('#sync').textContent)setSync('Συγχρονισμένο');fillProdFilter();render();bump()}
+function bump(){clearTimeout(idleT);idleT=setTimeout(()=>location.reload(),20*60000)}
+['click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(S)bump()}));
+$('#bLock').onclick=()=>location.reload();
+
+/* ---------- επισκόπηση ---------- */
+const pname=id=>(S.products.find(p=>p.id===id)||{name:id}).name;
+function status(r){if(r.revoked)return['rev','Ακυρωμένο'];const d=daysLeft(r.until);if(d<0)return['exp','Έληξε'];if(d<=(r.type==='lic'?30:5))return['soon','Λήγει σύντομα'];return['ok','Ενεργό']}
+function fillProdFilter(){$('#fP').innerHTML='<option value="">Όλες οι πλατφόρμες</option>'+S.products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}
+function render(){
+  const act=S.keys.filter(r=>!r.revoked&&daysLeft(r.until)>=0);
+  const demo=act.filter(r=>r.type==='demo').length,lic=act.filter(r=>r.type==='lic');
+  const soon=act.filter(r=>daysLeft(r.until)<=30).length;
+  const rev=lic.reduce((a,r)=>a+(parseFloat(String(r.price).replace(',','.'))||0),0);
+  const conv=S.keys.filter(r=>r.type==='lic'&&(r.log||[]).some(l=>/άδεια/.test(l[1])&&/Μετατροπή/.test(l[1]))).length;
+  $('#tiles').innerHTML=[[demo,'Ενεργές επιδείξεις','var(--acc2)'],[lic.length,'Ενεργές ετήσιες άδειες','var(--acc)'],[soon,'Λήγουν σε 30 ημέρες','var(--warn)'],[conv,'Επιδείξεις που έγιναν άδειες','var(--ok)'],[rev.toLocaleString('el-GR')+' €','Ετήσια αξία ενεργών αδειών','var(--acc)']]
+    .map(([n,l,c])=>`<div class="tile" style="--c:${c}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+  $('#prods').innerHTML=S.products.map(p=>{const a=act.filter(r=>r.prod===p.id);return `<span class="chip">${esc(p.name)} · <b>${a.filter(r=>r.type==='demo').length}</b> επιδ. · <b>${a.filter(r=>r.type==='lic').length}</b> άδ.</span>`}).join('');
+  const q=$('#q').value.trim().toLowerCase(),fp=$('#fP').value,ft=$('#fT').value,fs=$('#fS').value;
+  let L=S.keys.filter(r=>{const st=status(r)[0];
+    if(fp&&r.prod!==fp)return false;if(ft&&r.type!==ft)return false;
+    if(fs==='act'&&!(st==='ok'||st==='soon'))return false;if(fs&&fs!=='act'&&st!==fs)return false;
+    if(q&&![r.client,r.key,r.notes,r.contact,r.email].join(' ').toLowerCase().includes(q))return false;return true});
+  L.sort((a,b)=>(a.revoked-b.revoked)||a.until.localeCompare(b.until));
+  $('#rows').innerHTML=L.length?L.map(r=>{const [st,stl]=status(r),d=daysLeft(r.until),tot=r.type==='lic'?365:30,pct=Math.max(0,Math.min(100,d/tot*100));
+    return `<tr class="r" data-id="${r.id}"><td><b>${esc(r.client)}</b><span class="s">${esc(r.contact||r.email||'')}</span></td><td>${esc(pname(r.prod))}</td>
+    <td><span class="tag t-${r.type}">${r.type==='lic'?'Άδεια':'Επίδειξη'}</span></td><td class="mono" style="font-size:12.5px">${r.key?esc(r.key):'<span class="s">μη αποθηκευμένο</span>'}</td>
+    <td>${fmtD(r.issued)}</td><td>${fmtD(r.until)}</td>
+    <td class="st-${st}">${r.revoked?'—':`<span class="days">${d<0?'0':d}</span><div class="meter"><i style="width:${pct}%"></i></div>`}</td>
+    <td class="st-${st}">${stl}</td><td>${r.type==='lic'&&r.price?esc(r.price)+' €'+(r.paid?'':' <span class="s st-soon">απλήρωτο</span>'):''}</td></tr>`}).join('')
+    :`<tr><td colspan="9" class="empty">${S.keys.length?'Δεν βρέθηκαν εγγραφές με αυτά τα φίλτρα.':'Δεν υπάρχουν ακόμη κλειδιά. Πατήστε «+ Νέο κλειδί».'}</td></tr>`;
+  document.querySelectorAll('tr.r').forEach(tr=>tr.onclick=()=>edit(S.keys.find(r=>r.id===tr.dataset.id)));
+}
+['#q','#fP','#fT','#fS'].forEach(s=>$(s).addEventListener('input',render));
+
+/* ---------- μήνυμα προς πελάτη ---------- */
+function message(r){const p=pname(r.prod);
+  return r.type==='lic'
+  ?`Αγαπητοί συνεργάτες,\n\nσας ευχαριστούμε για την εμπιστοσύνη σας. Η ετήσια άδεια χρήσης της πλατφόρμας ${p} ενεργοποιήθηκε. Κατά το πρώτο άνοιγμα της πλατφόρμας πληκτρολογήστε το κλειδί πρόσβασης:\n\n${r.key}\n\nΗ άδεια ισχύει έως ${fmtD(r.until)}. Η ανανέωση γίνεται χωρίς νέο κλειδί και χωρίς καμία ενέργεια από την πλευρά σας.\n\nΜε εκτίμηση,\n${CONTACT}`
+  :`Αγαπητοί συνεργάτες,\n\nσας στέλνουμε την έκδοση επίδειξης της πλατφόρμας ${p}. Κατά το πρώτο άνοιγμα θα σας ζητηθεί το κλειδί πρόσβασης:\n\n${r.key}\n\nΗ επίδειξη είναι διαθέσιμη έως ${fmtD(r.until)}. Για οποιαδήποτε απορία είμαστε στη διάθεσή σας.\n\nΜε εκτίμηση,\n${CONTACT}`}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast(msg||'Αντιγράφηκε')}
+
+/* ---------- επεξεργασία ---------- */
+const closeSide=()=>$('#side').classList.add('hid');
+$('#side').onclick=e=>{if(e.target.id==='side')closeSide()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSide()});
+function form(r,isNew){
+  return `<div class="g2"><label class="f" style="grid-column:1/-1">Πελάτης (γραφείο / εταιρεία)<input id="eC" value="${esc(r.client)}"></label>
+  <label class="f">Υπεύθυνος επικοινωνίας<input id="eN" value="${esc(r.contact)}"></label><label class="f">Τηλέφωνο<input id="eT" value="${esc(r.phone)}"></label>
+  <label class="f" style="grid-column:1/-1">Email<input id="eE" value="${esc(r.email)}"></label>
+  <label class="f">Πλατφόρμα<select id="eP" ${!isNew&&r.key===''?'disabled':''}>${S.products.map(p=>`<option value="${esc(p.id)}" ${p.id===r.prod?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+  <label class="f">Τύπος<select id="eY"><option value="demo" ${r.type==='demo'?'selected':''}>Επίδειξη</option><option value="lic" ${r.type==='lic'?'selected':''}>Ετήσια άδεια</option></select></label>
+  <label class="f">Ισχύει έως<input type="date" id="eU" value="${r.until}"></label>
+  <label class="f">Θέσεις χρηστών<input id="eS" value="${esc(r.seats)}" placeholder="π.χ. 3"></label>
+  <label class="f">Ετήσια αξία (€)<input id="eV" value="${esc(r.price)}" placeholder="μόνο για άδειες"></label>
+  <label class="f">Πληρωμή<select id="eQ"><option value="">Εκκρεμεί</option><option value="1" ${r.paid?'selected':''}>Εξοφλήθηκε</option></select></label>
+  <label class="f" style="grid-column:1/-1">Σημειώσεις<textarea id="eM" rows="3">${esc(r.notes)}</textarea></label></div>`}
+function readForm(r){r.client=$('#eC').value.trim();r.contact=$('#eN').value.trim();r.phone=$('#eT').value.trim();r.email=$('#eE').value.trim();
+  r.prod=$('#eP').value;r.type=$('#eY').value;r.until=$('#eU').value;r.seats=$('#eS').value.trim();r.price=$('#eV').value.trim();r.paid=$('#eQ').value==='1';r.notes=$('#eM').value.trim()}
+function newRec(){
+  const r={id:crypto.randomUUID(),key:newKey(),h:'',client:'',contact:'',phone:'',email:'',prod:S.products[0].id,type:'demo',issued:today(),until:addDays(today(),30),revoked:false,price:'',paid:false,seats:'',notes:'',log:[]};
+  $('#pn').innerHTML=`<h2>Νέο κλειδί</h2><div class="sub">Το κλειδί δημιουργείται τώρα και ενεργοποιείται μόλις πατήσετε «Έκδοση».</div>
+  <div class="keybox"><span class="mono">${r.key}</span></div>${form(r,true)}
+  <div class="hint" style="margin:-4px 0 12px">Γρήγορη διάρκεια: <a href="#" data-d="14">14 ημέρες</a> · <a href="#" data-d="30">30 ημέρες</a> · <a href="#" data-d="y">1 έτος</a></div>
+  <div class="err" id="er"></div><div class="acts"><button class="btn pri" id="ok">Έκδοση κλειδιού</button><button class="btn" id="cx">Άκυρο</button></div>`;
+  $('#pn').querySelectorAll('[data-d]').forEach(a=>a.onclick=e=>{e.preventDefault();const d=a.dataset.d;$('#eU').value=d==='y'?addYear(today()):addDays(today(),+d);if(d==='y')$('#eY').value='lic'});
+  $('#eY').onchange=()=>{$('#eU').value=$('#eY').value==='lic'?addYear(today()):addDays(today(),30)};
+  $('#cx').onclick=closeSide;
+  $('#ok').onclick=async()=>{readForm(r);if(!r.client)return $('#er').textContent='Συμπληρώστε το όνομα του πελάτη.';if(!r.until)return $('#er').textContent='Ορίστε ημερομηνία λήξης.';
+    r.h=await keyHash(r.prod,r.key);r.log.push([today(),(r.type==='lic'?'Έκδοση ετήσιας άδειας':'Έκδοση επίδειξης')+' έως '+fmtD(r.until)]);S.keys.push(r);save();render();edit(r,true)};
+  $('#side').classList.remove('hid');setTimeout(()=>$('#eC').focus(),50);
+}
+$('#bNew').onclick=newRec;
+function edit(r,fresh){
+  const [st,stl]=status(r),d=daysLeft(r.until);
+  $('#pn').innerHTML=`<h2>${esc(r.client)}</h2><div class="sub">${esc(pname(r.prod))} · ${r.type==='lic'?'Ετήσια άδεια':'Επίδειξη'} · <span class="st-${st}">${stl}${r.revoked?'':d>=0?' · '+d+' ημέρες ακόμη':''}</span></div>
+  ${r.key?`<div class="keybox"><span class="mono">${esc(r.key)}</span><button class="btn sm" id="cK">Αντιγραφή</button></div>`:`<p class="hint">Το κλειδί αυτής της εγγραφής εκδόθηκε πριν από την κονσόλα και δεν είναι αποθηκευμένο εδώ.</p>`}
+  ${fresh?'<p class="hint" style="color:var(--acc)">Το κλειδί εκδόθηκε. Στείλτε στον πελάτη το αρχείο της πλατφόρμας μαζί με το μήνυμα.</p>':''}
+  <div class="acts">${r.key?'<button class="btn" id="cM">Αντιγραφή μηνύματος για τον πελάτη</button>':''}${r.email&&r.key?`<a class="btn" id="mM" href="#">Άνοιγμα στο email</a>`:''}</div>
+  <div class="sec">Γρήγορες ενέργειες</div><div class="acts">
+   ${r.type==='demo'?'<button class="btn" data-x="d7">Παράταση +7 ημέρες</button><button class="btn" data-x="d14">+14 ημέρες</button><button class="btn pri" data-x="lic">Μετατροπή σε ετήσια άδεια</button>':'<button class="btn pri" data-x="y1">Ανανέωση +1 έτος</button>'}
+   <button class="btn ${r.revoked?'':'bad'}" data-x="rev">${r.revoked?'Επαναφορά':'Ακύρωση κλειδιού'}</button></div>
+  <div class="sec">Στοιχεία</div>${form(r,false)}<div class="acts"><button class="btn pri" id="sv">Αποθήκευση αλλαγών</button><button class="btn" id="cx">Κλείσιμο</button><span class="sp" style="flex:1"></span><button class="btn bad sm" id="del">Διαγραφή εγγραφής</button></div>
+  <div class="sec">Ιστορικό</div><div class="log">${(r.log||[]).slice().reverse().map(l=>`<div><b>${fmtD(l[0])}</b>${esc(l[1])}</div>`).join('')||'—'}</div>`;
+  const lg=t=>(r.log=r.log||[]).push([today(),t]);
+  if($('#cK'))$('#cK').onclick=()=>copy(r.key,'Το κλειδί αντιγράφηκε');
+  if($('#cM'))$('#cM').onclick=()=>copy(message(r),'Το μήνυμα αντιγράφηκε');
+  if($('#mM'))$('#mM').onclick=e=>{e.preventDefault();location.href='mailto:'+encodeURIComponent(r.email)+'?subject='+encodeURIComponent((r.type==='lic'?'Άδεια χρήσης ':'Επίδειξη ')+pname(r.prod))+'&body='+encodeURIComponent(message(r))};
+  $('#pn').querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const x=b.dataset.x,base=r.until&&daysLeft(r.until)>=0?r.until:today();
+    if(x==='d7'||x==='d14'){r.until=addDays(base,x==='d7'?7:14);lg('Παράταση επίδειξης έως '+fmtD(r.until))}
+    if(x==='y1'){r.until=addYear(base);lg('Ανανέωση άδειας έως '+fmtD(r.until))}
+    if(x==='lic'){if(!confirm('Μετατροπή σε ετήσια άδεια με λήξη '+fmtD(addYear(today()))+';'))return;r.type='lic';r.until=addYear(today());lg('Μετατροπή σε ετήσια άδεια έως '+fmtD(r.until))}
+    if(x==='rev'){if(!r.revoked&&!confirm('Ακύρωση του κλειδιού του πελάτη «'+r.client+'»; Η πλατφόρμα θα σταματήσει να λειτουργεί για αυτόν μέσα σε 30 λεπτά.'))return;r.revoked=!r.revoked;lg(r.revoked?'Ακύρωση κλειδιού':'Επαναφορά κλειδιού')}
+    save();render();edit(r)});
+  $('#sv').onclick=async()=>{const old=JSON.stringify([r.prod,r.type,r.until]);readForm(r);if(!r.client){toast('Συμπληρώστε τον πελάτη');return}
+    if(r.key)r.h=await keyHash(r.prod,r.key);if(old!==JSON.stringify([r.prod,r.type,r.until]))lg('Αλλαγή: '+pname(r.prod)+' · '+(r.type==='lic'?'άδεια':'επίδειξη')+' έως '+fmtD(r.until));
+    save();render();edit(r);toast('Αποθηκεύτηκε')};
+  $('#cx').onclick=closeSide;
+  $('#del').onclick=()=>{if(!confirm('Οριστική διαγραφή της εγγραφής «'+r.client+'»; Το κλειδί θα σταματήσει να λειτουργεί και το ιστορικό θα χαθεί.'))return;S.keys=S.keys.filter(x=>x!==r);save();render();closeSide()};
+  $('#side').classList.remove('hid');
+}
+
+/* ---------- ρυθμίσεις ---------- */
+$('#bSet').onclick=()=>{
+  $('#pn').innerHTML=`<h2>Ρυθμίσεις</h2><div class="sub">Πλατφόρμες, κωδικός κονσόλας, token GitHub</div>
+  <div class="sec">Πλατφόρμες</div><div id="pl">${S.products.map((p,i)=>`<div class="g2" style="grid-template-columns:110px 1fr"><input value="${esc(p.id)}" disabled class="mono"><input data-i="${i}" value="${esc(p.name)}"></div><div style="height:8px"></div>`).join('')}</div>
+  <div class="g2" style="grid-template-columns:110px 1fr auto;gap:8px"><input id="nI" class="mono" placeholder="κωδικός"><input id="nN" placeholder="Όνομα νέας πλατφόρμας"><button class="btn" id="nA">Προσθήκη</button></div>
+  <p class="hint">Ο κωδικός μιας πλατφόρμας (π.χ. eia) δεν αλλάζει μετά την προσθήκη, γιατί είναι μέρος των κλειδιών της.</p>
+  <div class="sec">Κωδικός κονσόλας</div><label class="f">Νέος κωδικός (τουλάχιστον 12 χαρακτήρες)<input type="password" id="np1"></label><label class="f">Επανάληψη<input type="password" id="np2"></label><button class="btn" id="npS">Αλλαγή κωδικού</button>
+  <div class="sec">Token GitHub</div><label class="f">Νέο token<input id="ntk" class="mono" placeholder="github_pat_…"></label><button class="btn" id="ntS">Αντικατάσταση token</button>
+  <div class="err" id="er" style="margin-top:12px"></div><div class="acts"><button class="btn" id="cx">Κλείσιμο</button></div>`;
+  $('#pl').querySelectorAll('[data-i]').forEach(i=>i.onchange=()=>{S.products[+i.dataset.i].name=i.value.trim()||S.products[+i.dataset.i].name;save();fillProdFilter();render()});
+  $('#nA').onclick=()=>{const id=$('#nI').value.trim().toLowerCase().replace(/[^a-z0-9-]/g,''),n=$('#nN').value.trim();if(!id||!n)return $('#er').textContent='Συμπληρώστε κωδικό και όνομα.';if(S.products.some(p=>p.id===id))return $('#er').textContent='Ο κωδικός υπάρχει ήδη.';S.products.push({id,name:n});save();fillProdFilter();render();$('#bSet').onclick()};
+  $('#npS').onclick=async()=>{const a=$('#np1').value;if(a.length<12)return $('#er').textContent='Τουλάχιστον 12 χαρακτήρες.';if(a!==$('#np2').value)return $('#er').textContent='Οι κωδικοί δεν ταιριάζουν.';SALT=crypto.getRandomValues(new Uint8Array(16));CK=await deriveKey(a,SALT,IT);save();$('#er').textContent='';toast('Ο κωδικός άλλαξε')};
+  $('#ntS').onclick=()=>{const t=$('#ntk').value.trim();if(t.length<20)return $('#er').textContent='Επικολλήστε ολόκληρο το token.';S.token=t;SHA={};save();toast('Το token αντικαταστάθηκε')};
+  $('#cx').onclick=closeSide;$('#side').classList.remove('hid');
+};
+setInterval(()=>{if(S&&!$('#app').classList.contains('hid'))render()},60000);
+start();
+})();
+</script>
+</body>
+</html>
