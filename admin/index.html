@@ -75,7 +75,7 @@ td .s{display:block;font-size:12px;color:var(--mu)}
     <div class="bar">
       <input id="q" placeholder="Αναζήτηση πελάτη, κλειδιού, σημείωσης…" style="min-width:260px">
       <select id="fP"></select>
-      <select id="fT"><option value="">Όλοι οι τύποι</option><option value="demo">Επιδείξεις</option><option value="lic">Ετήσιες άδειες</option></select>
+      <select id="fT"><option value="">Όλοι οι τύποι</option><option value="demo">Δοκιμαστικές χρήσεις</option><option value="lic">Ετήσιες άδειες</option></select>
       <select id="fS"><option value="act">Ενεργά και σε λήξη</option><option value="">Όλα</option><option value="exp">Έληξαν</option><option value="rev">Ακυρωμένα</option></select>
       <span class="sp"></span><button class="btn pri" id="bNew">+ Νέο κλειδί</button>
     </div>
@@ -203,9 +203,9 @@ function render(){
   const soon=act.filter(r=>daysLeft(r.until)<=30).length;
   const rev=lic.reduce((a,r)=>a+(parseFloat(String(r.price).replace(',','.'))||0),0);
   const conv=S.keys.filter(r=>r.type==='lic'&&(r.log||[]).some(l=>/άδεια/.test(l[1])&&/Μετατροπή/.test(l[1]))).length;
-  $('#tiles').innerHTML=[[demo,'Ενεργές επιδείξεις','var(--acc2)'],[lic.length,'Ενεργές ετήσιες άδειες','var(--acc)'],[soon,'Λήγουν σε 30 ημέρες','var(--warn)'],[conv,'Επιδείξεις που έγιναν άδειες','var(--ok)'],[rev.toLocaleString('el-GR')+' €','Ετήσια αξία ενεργών αδειών','var(--acc)']]
+  $('#tiles').innerHTML=[[demo,'Ενεργές δοκιμαστικές χρήσεις','var(--acc2)'],[lic.length,'Ενεργές ετήσιες άδειες','var(--acc)'],[soon,'Λήγουν σε 30 ημέρες','var(--warn)'],[conv,'Δοκιμές που έγιναν άδειες','var(--ok)'],[rev.toLocaleString('el-GR')+' €','Ετήσια αξία ενεργών αδειών','var(--acc)']]
     .map(([n,l,c])=>`<div class="tile" style="--c:${c}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
-  $('#prods').innerHTML=S.products.map(p=>{const a=act.filter(r=>r.prod===p.id);return `<span class="chip">${esc(p.name)} · <b>${a.filter(r=>r.type==='demo').length}</b> επιδ. · <b>${a.filter(r=>r.type==='lic').length}</b> άδ.</span>`}).join('');
+  $('#prods').innerHTML=S.products.map(p=>{const a=act.filter(r=>r.prod===p.id);return `<span class="chip">${esc(p.name)} · <b>${a.filter(r=>r.type==='demo').length}</b> δοκ. · <b>${a.filter(r=>r.type==='lic').length}</b> άδ.</span>`}).join('');
   const q=$('#q').value.trim().toLowerCase(),fp=$('#fP').value,ft=$('#fT').value,fs=$('#fS').value;
   let L=S.keys.filter(r=>{const st=status(r)[0];
     if(fp&&r.prod!==fp)return false;if(ft&&r.type!==ft)return false;
@@ -214,7 +214,7 @@ function render(){
   L.sort((a,b)=>(a.revoked-b.revoked)||a.until.localeCompare(b.until));
   $('#rows').innerHTML=L.length?L.map(r=>{const [st,stl]=status(r),d=daysLeft(r.until),tot=r.type==='lic'?365:30,pct=Math.max(0,Math.min(100,d/tot*100));
     return `<tr class="r" data-id="${r.id}"><td><b>${esc(r.client)}</b><span class="s">${esc(r.contact||r.email||'')}</span></td><td>${esc(pname(r.prod))}</td>
-    <td><span class="tag t-${r.type}">${r.type==='lic'?'Άδεια':'Επίδειξη'}</span></td><td class="mono" style="font-size:12.5px">${r.key?esc(r.key):'<span class="s">μη αποθηκευμένο</span>'}</td>
+    <td><span class="tag t-${r.type}">${r.type==='lic'?'Άδεια':'Δοκιμή'}</span></td><td class="mono" style="font-size:12.5px">${r.key?esc(r.key):'<span class="s">μη αποθηκευμένο</span>'}</td>
     <td>${fmtD(r.issued)}</td><td>${fmtD(r.until)}</td>
     <td class="st-${st}">${r.revoked?'—':`<span class="days">${d<0?'0':d}</span><div class="meter"><i style="width:${pct}%"></i></div>`}</td>
     <td class="st-${st}">${stl}</td><td>${r.type==='lic'&&r.price?esc(r.price)+' €'+(r.paid?'':' <span class="s st-soon">απλήρωτο</span>'):''}</td></tr>`}).join('')
@@ -227,7 +227,7 @@ function render(){
 function message(r){const p=pname(r.prod);
   return r.type==='lic'
   ?`Αγαπητοί συνεργάτες,\n\nσας ευχαριστούμε για την εμπιστοσύνη σας. Η ετήσια άδεια χρήσης της πλατφόρμας ${p} ενεργοποιήθηκε. Κατά το πρώτο άνοιγμα της πλατφόρμας πληκτρολογήστε το κλειδί πρόσβασης:\n\n${r.key}\n\nΗ άδεια ισχύει έως ${fmtD(r.until)}. Η ανανέωση γίνεται χωρίς νέο κλειδί και χωρίς καμία ενέργεια από την πλευρά σας.\n\nΜε εκτίμηση,\n${CONTACT}`
-  :`Αγαπητοί συνεργάτες,\n\nσας στέλνουμε την έκδοση επίδειξης της πλατφόρμας ${p}. Κατά το πρώτο άνοιγμα θα σας ζητηθεί το κλειδί πρόσβασης:\n\n${r.key}\n\nΗ επίδειξη είναι διαθέσιμη έως ${fmtD(r.until)}. Για οποιαδήποτε απορία είμαστε στη διάθεσή σας.\n\nΜε εκτίμηση,\n${CONTACT}`}
+  :`Αγαπητοί συνεργάτες,\n\nσας στέλνουμε την πλατφόρμα ${p} για δοκιμαστική χρήση. Κατά το πρώτο άνοιγμα θα σας ζητηθεί το κλειδί πρόσβασης:\n\n${r.key}\n\nΗ δοκιμαστική χρήση ισχύει έως ${fmtD(r.until)}. Για οποιαδήποτε απορία είμαστε στη διάθεσή σας.\n\nΜε εκτίμηση,\n${CONTACT}`}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast(msg||'Αντιγράφηκε')}
 
@@ -239,7 +239,7 @@ function form(r,isNew){
   <label class="f">Υπεύθυνος επικοινωνίας<input id="eN" value="${esc(r.contact)}"></label><label class="f">Τηλέφωνο<input id="eT" value="${esc(r.phone)}"></label>
   <label class="f" style="grid-column:1/-1">Email<input id="eE" value="${esc(r.email)}"></label>
   <label class="f">Πλατφόρμα<select id="eP" ${!isNew&&r.key===''?'disabled':''}>${S.products.map(p=>`<option value="${esc(p.id)}" ${p.id===r.prod?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
-  <label class="f">Τύπος<select id="eY"><option value="demo" ${r.type==='demo'?'selected':''}>Επίδειξη</option><option value="lic" ${r.type==='lic'?'selected':''}>Ετήσια άδεια</option></select></label>
+  <label class="f">Τύπος<select id="eY"><option value="demo" ${r.type==='demo'?'selected':''}>Δοκιμαστική χρήση</option><option value="lic" ${r.type==='lic'?'selected':''}>Ετήσια άδεια</option></select></label>
   <label class="f">Ισχύει έως<input type="date" id="eU" value="${r.until}"></label>
   <label class="f">Θέσεις χρηστών<input id="eS" value="${esc(r.seats)}" placeholder="π.χ. 3"></label>
   <label class="f">Ετήσια αξία (€)<input id="eV" value="${esc(r.price)}" placeholder="μόνο για άδειες"></label>
@@ -257,13 +257,13 @@ function newRec(){
   $('#eY').onchange=()=>{$('#eU').value=$('#eY').value==='lic'?addYear(today()):addDays(today(),30)};
   $('#cx').onclick=closeSide;
   $('#ok').onclick=async()=>{readForm(r);if(!r.client)return $('#er').textContent='Συμπληρώστε το όνομα του πελάτη.';if(!r.until)return $('#er').textContent='Ορίστε ημερομηνία λήξης.';
-    r.h=await keyHash(r.prod,r.key);r.log.push([today(),(r.type==='lic'?'Έκδοση ετήσιας άδειας':'Έκδοση επίδειξης')+' έως '+fmtD(r.until)]);S.keys.push(r);save();render();edit(r,true)};
+    r.h=await keyHash(r.prod,r.key);r.log.push([today(),(r.type==='lic'?'Έκδοση ετήσιας άδειας':'Έκδοση δοκιμαστικής χρήσης')+' έως '+fmtD(r.until)]);S.keys.push(r);save();render();edit(r,true)};
   $('#side').classList.remove('hid');setTimeout(()=>$('#eC').focus(),50);
 }
 $('#bNew').onclick=newRec;
 function edit(r,fresh){
   const [st,stl]=status(r),d=daysLeft(r.until);
-  $('#pn').innerHTML=`<h2>${esc(r.client)}</h2><div class="sub">${esc(pname(r.prod))} · ${r.type==='lic'?'Ετήσια άδεια':'Επίδειξη'} · <span class="st-${st}">${stl}${r.revoked?'':d>=0?' · '+d+' ημέρες ακόμη':''}</span></div>
+  $('#pn').innerHTML=`<h2>${esc(r.client)}</h2><div class="sub">${esc(pname(r.prod))} · ${r.type==='lic'?'Ετήσια άδεια':'Δοκιμαστική χρήση'} · <span class="st-${st}">${stl}${r.revoked?'':d>=0?' · '+d+' ημέρες ακόμη':''}</span></div>
   ${r.key?`<div class="keybox"><span class="mono">${esc(r.key)}</span><button class="btn sm" id="cK">Αντιγραφή</button></div>`:`<p class="hint">Το κλειδί αυτής της εγγραφής εκδόθηκε πριν από την κονσόλα και δεν είναι αποθηκευμένο εδώ.</p>`}
   ${fresh?'<p class="hint" style="color:var(--acc)">Το κλειδί εκδόθηκε. Στείλτε στον πελάτη το αρχείο της πλατφόρμας μαζί με το μήνυμα.</p>':''}
   <div class="acts">${r.key?'<button class="btn" id="cM">Αντιγραφή μηνύματος για τον πελάτη</button>':''}${r.email&&r.key?`<a class="btn" id="mM" href="#">Άνοιγμα στο email</a>`:''}</div>
@@ -275,15 +275,15 @@ function edit(r,fresh){
   const lg=t=>(r.log=r.log||[]).push([today(),t]);
   if($('#cK'))$('#cK').onclick=()=>copy(r.key,'Το κλειδί αντιγράφηκε');
   if($('#cM'))$('#cM').onclick=()=>copy(message(r),'Το μήνυμα αντιγράφηκε');
-  if($('#mM'))$('#mM').onclick=e=>{e.preventDefault();location.href='mailto:'+encodeURIComponent(r.email)+'?subject='+encodeURIComponent((r.type==='lic'?'Άδεια χρήσης ':'Επίδειξη ')+pname(r.prod))+'&body='+encodeURIComponent(message(r))};
+  if($('#mM'))$('#mM').onclick=e=>{e.preventDefault();location.href='mailto:'+encodeURIComponent(r.email)+'?subject='+encodeURIComponent((r.type==='lic'?'Άδεια χρήσης ':'Δοκιμαστική χρήση ')+pname(r.prod))+'&body='+encodeURIComponent(message(r))};
   $('#pn').querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const x=b.dataset.x,base=r.until&&daysLeft(r.until)>=0?r.until:today();
-    if(x==='d7'||x==='d14'){r.until=addDays(base,x==='d7'?7:14);lg('Παράταση επίδειξης έως '+fmtD(r.until))}
+    if(x==='d7'||x==='d14'){r.until=addDays(base,x==='d7'?7:14);lg('Παράταση δοκιμαστικής χρήσης έως '+fmtD(r.until))}
     if(x==='y1'){r.until=addYear(base);lg('Ανανέωση άδειας έως '+fmtD(r.until))}
     if(x==='lic'){if(!confirm('Μετατροπή σε ετήσια άδεια με λήξη '+fmtD(addYear(today()))+';'))return;r.type='lic';r.until=addYear(today());lg('Μετατροπή σε ετήσια άδεια έως '+fmtD(r.until))}
     if(x==='rev'){if(!r.revoked&&!confirm('Ακύρωση του κλειδιού του πελάτη «'+r.client+'»; Η πλατφόρμα θα σταματήσει να λειτουργεί για αυτόν μέσα σε 30 λεπτά.'))return;r.revoked=!r.revoked;lg(r.revoked?'Ακύρωση κλειδιού':'Επαναφορά κλειδιού')}
     save();render();edit(r)});
   $('#sv').onclick=async()=>{const old=JSON.stringify([r.prod,r.type,r.until]);readForm(r);if(!r.client){toast('Συμπληρώστε τον πελάτη');return}
-    if(r.key)r.h=await keyHash(r.prod,r.key);if(old!==JSON.stringify([r.prod,r.type,r.until]))lg('Αλλαγή: '+pname(r.prod)+' · '+(r.type==='lic'?'άδεια':'επίδειξη')+' έως '+fmtD(r.until));
+    if(r.key)r.h=await keyHash(r.prod,r.key);if(old!==JSON.stringify([r.prod,r.type,r.until]))lg('Αλλαγή: '+pname(r.prod)+' · '+(r.type==='lic'?'άδεια':'δοκιμή')+' έως '+fmtD(r.until));
     save();render();edit(r);toast('Αποθηκεύτηκε')};
   $('#cx').onclick=closeSide;
   $('#del').onclick=()=>{if(!confirm('Οριστική διαγραφή της εγγραφής «'+r.client+'»; Το κλειδί θα σταματήσει να λειτουργεί και το ιστορικό θα χαθεί.'))return;S.keys=S.keys.filter(x=>x!==r);save();render();closeSide()};
