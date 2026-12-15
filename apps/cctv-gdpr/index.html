@@ -3246,9 +3246,13 @@ renderAdmin=function(){
     if(!r.ok){out.textContent="Λάθος κωδικός διαχειριστή.";return}
     if(!r.users.length){out.textContent="Δεν υπάρχουν ακόμα αγορές.";return}
     const d=x=>x?new Date(x).toLocaleDateString("el-GR"):"";
-    out.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;color:var(--mute)"><th>Ημερομηνία</th><th>Όνομα χρήστη</th><th>Επιχείρηση</th><th>Email</th><th>Τηλέφωνο</th><th>ΑΦΜ / ΦΠΑ</th><th>Ποσό</th><th>Κατάσταση</th></tr>`+
+    out.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;color:var(--mute)"><th>Ημερομηνία</th><th>Όνομα χρήστη</th><th>Επιχείρηση</th><th>Email</th><th>Τηλέφωνο</th><th>ΑΦΜ / ΦΠΑ</th><th>Ποσό</th><th>Τιμολόγιο</th><th>Κατάσταση</th></tr>`+
     r.users.map(x=>`<tr style="border-top:1px solid var(--line)"><td>${d(x.created)}${x.mode==="test"?' <small style="color:var(--yel)">ΔΟΚΙΜΗ</small>':""}</td><td><code>${esc(x.u)}</code></td><td>${esc(x.biz)}</td><td>${esc(x.email)}</td><td>${esc(x.phone)}</td><td>${esc(x.vat)}</td><td>${x.amount!=null?esc(x.amount+" "+(x.currency||"")):""}</td>
+    <td>${x.sid?`<button class="btn sm sec" type="button" data-inv="${esc(x.sid)}">PDF</button>`:""}</td>
     <td><button class="btn sm ${x.active===false?"":"sec"}" type="button" data-olu="${esc(x.u)}" data-ola="${x.active===false?1:0}">${x.active===false?"Ενεργοποίηση":"Απενεργοποίηση"}</button></td></tr>`).join("")+`</table>`;
+    out.querySelectorAll("[data-inv]").forEach(b=>b.onclick=async()=>{const w=window.open("","_blank");b.disabled=true;let q=null;
+      try{q=await (await fetch(CONFIG.licApi+"/invoice?sid="+encodeURIComponent(b.dataset.inv))).json()}catch(e){}b.disabled=false;
+      if(q&&q.ok){if(w)w.location=q.pdf;else location.href=q.pdf}else{if(w)w.close();alert("Το τιμολόγιο δεν είναι διαθέσιμο ακόμα για αυτή την αγορά.")}});
     out.querySelectorAll("[data-olu]").forEach(b=>b.onclick=async()=>{
       b.disabled=true;try{await fetch(CONFIG.licApi+"/admin/set",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p:pw,u:b.dataset.olu,active:b.dataset.ola==="1"})})}catch(e){}draw()});
   };

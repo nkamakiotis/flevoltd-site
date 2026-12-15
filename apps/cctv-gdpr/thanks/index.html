@@ -56,9 +56,16 @@ async function go(n){
   </div>
   <div class="warn">Κρατήστε τα στοιχεία: αποθηκεύστε τα σε PDF ή κάντε στιγμιότυπο οθόνης.</div>
   <a class="btn" href="${APP}" target="_blank" rel="noopener">Είσοδος στην πλατφόρμα ↗</a>
-  <p style="font-size:13px;opacity:.75;margin-top:-4px">Η πλατφόρμα ανοίγει σε νέα καρτέλα, με τα στοιχεία ήδη συμπληρωμένα. Αυτή η σελίδα μένει ανοιχτή.</p>
-  <button class="btn sec" onclick="print()">Αποθήκευση σε PDF</button>`;
+  <p style="font-size:13px;opacity:.75;margin:8px 0 4px">Η πλατφόρμα ανοίγει σε νέα καρτέλα, με τα στοιχεία ήδη συμπληρωμένα. Αυτή η σελίδα μένει ανοιχτή.</p>
+  <div id="inv" class="warn" style="margin-top:4px">Το τιμολόγιο ετοιμάζεται…</div>
+  <button class="btn sec" onclick="print()">Αποθήκευση των στοιχείων σε PDF</button>`;
+  invPoll(sid,0);
   v.querySelectorAll("button[data-c]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.c);b.textContent="✓"}catch(e){b.textContent="Επιλέξτε το κείμενο"}setTimeout(()=>b.textContent="Αντιγραφή",1500)});
 }
+async function invPoll(sid,n){const box=document.getElementById("inv");if(!box)return;let q=null;
+  try{q=await (await fetch(API+"/invoice?sid="+encodeURIComponent(sid))).json()}catch(e){}
+  if(q&&q.ok){box.className="";box.innerHTML=`<a class="btn sec" href="${esc(q.pdf)}" target="_blank" rel="noopener">Λήψη τιμολογίου (PDF)${q.number?" · "+esc(q.number):""}</a>`;return}
+  if(n<12){setTimeout(()=>invPoll(sid,n+1),3000);return}
+  box.textContent="Το τιμολόγιο θα σας σταλεί και με email από τον πάροχο πληρωμών."}
 go(0);
 </script></body></html>
