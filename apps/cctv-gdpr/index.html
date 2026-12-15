@@ -331,6 +331,7 @@ const CONFIG = {
   supportEmail: "nka@flevoltd.com",   // τεχνική υποστήριξη
   supportPhone: "+357 99693146",
   web: "flevoltd.com",
+  licApi: "https://cctv-licence.nka-4c6.workers.dev",   // υπηρεσία αδειών (αγορές μέσω του site)
   // Λογαριασμοί χρηστών. Νέους λογαριασμούς τους δημιουργεί ο διαχειριστής από την καρτέλα «Χρήστες»
   // και επικολλά εδώ τη γραμμή που παράγεται. Για απενεργοποίηση πελάτη: διαγράψτε τη γραμμή του ή αλλάξτε το exp.
   users: [
@@ -3178,8 +3179,27 @@ $("#loginForm").addEventListener("submit",e=>{
     if(lic.cc&&lic.cc!==c){$("#lerr").textContent="Η άδεια χρήσης αφορά επιχείρηση "+({CY:"στην Κύπρο",GR:"στην Ελλάδα"})[lic.cc]+". Επιλέξτε τη σωστή χώρα.";return}
     lic.cc=c;const sess=Object.assign({},rec,lic);
     store.sset("cctv:session",JSON.stringify({u,name:lic.name,biz:lic.biz,cc:c}));start(sess)}
-  else{$("#lerr").textContent="Λάθος όνομα χρήστη ή κωδικός.";$("#lp").value=""}
+  else onlineLogin(u,p,c);
 });
+/* Λογαριασμοί που αγοράστηκαν μέσω του site: έλεγχος στην υπηρεσία αδειών (και εκτός σύνδεσης, αν έχουν ήδη συνδεθεί σε αυτή τη συσκευή) */
+async function onlineLogin(u,p,c){
+  const bad=t=>{$("#lerr").textContent=t||"Λάθος όνομα χρήστη ή κωδικός.";$("#lp").value=""};
+  const ok=(biz,cc)=>{
+    if(cc&&cc!==c){$("#lerr").textContent="Η άδεια χρήσης αφορά επιχείρηση "+({CY:"στην Κύπρο",GR:"στην Ελλάδα"})[cc]+". Επιλέξτε τη σωστή χώρα.";return}
+    try{localStorage.setItem("cctv:olc:"+u,JSON.stringify({h:hashPw(u,p),biz,cc}))}catch(e){}
+    store.sset("cctv:session",JSON.stringify({u,name:biz,biz,cc:c,online:1}));
+    start({u,name:biz,biz,cc:c,role:"user",online:1})};
+  if(!CONFIG.licApi||!u||!p)return bad();
+  $("#lerr").textContent="Έλεγχος στοιχείων…";
+  let r=null;
+  try{r=await (await fetch(CONFIG.licApi+"/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({u,p})})).json()}catch(e){r=null}
+  if(r&&r.ok)return ok(r.biz,r.cc);
+  if(r&&r.err==="inactive"){try{localStorage.removeItem("cctv:olc:"+u)}catch(e){}return bad("Ο λογαριασμός δεν είναι ενεργός. Για πληροφορίες: "+CONFIG.contact+".")}
+  if(!r){let c0=null;try{c0=JSON.parse(localStorage.getItem("cctv:olc:"+u))}catch(e){}
+    if(c0&&c0.h===hashPw(u,p))return ok(c0.biz,c0.cc);
+    return bad("Δεν ήταν δυνατός ο έλεγχος των στοιχείων. Ελέγξτε τη σύνδεση στο διαδίκτυο και δοκιμάστε ξανά.")}
+  bad();
+}
 $("#lflagsBox").innerHTML=flagPicker("lflags",null);
 $$("#lflags [data-fc]").forEach(b=>b.onclick=()=>{const c=b.dataset.fc;$("#lc").value=c;LOGIN_C=c;$("#lerr").textContent="";
   $$("#lflags [data-fc]").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-checked",x===b)});applyLang()});
@@ -3200,9 +3220,39 @@ function start(rec){
   step=0;render();setHH();
   if(!S.lic&&rec.role!=="admin")showTerms();
 }
-(function(){let s=null;try{s=JSON.parse(store.sget("cctv:session"))}catch(e){}
+setTimeout((function(){let s=null;try{s=JSON.parse(store.sget("cctv:session"))}catch(e){}
+  if(s&&s.online){start({u:s.u,name:s.name,biz:s.biz,cc:s.cc,role:"user",online:1});return}
   const rec=s&&CONFIG.users.find(x=>x.u.toLowerCase()===s.u);
-  if(rec&&!(rec.exp&&todayISO()>rec.exp))start(Object.assign({},rec,{name:s.name||rec.name,biz:s.biz||rec.biz,cc:s.cc||rec.cc}))})();
+  if(rec&&!(rec.exp&&todayISO()>rec.exp))start(Object.assign({},rec,{name:s.name||rec.name,biz:s.biz||rec.biz,cc:s.cc||rec.cc}))}),0);
+
+
+/* Αγορές μέσω του site (υπηρεσία αδειών) */
+const _renderAdmin0=renderAdmin;
+renderAdmin=function(){
+  _renderAdmin0();
+  const m=$("#main");if(!m||!CONFIG.licApi)return;
+  const box=document.createElement("div");
+  box.innerHTML=`<div class="kicker">Διαχείριση</div><h2 class="sec">Αγορές μέσω του site</h2>
+  <p class="lead">Οι λογαριασμοί που δημιουργήθηκαν αυτόματα μετά από πληρωμή στο flevoltd.com. Για να τους δείτε, πληκτρολογήστε ξανά τον κωδικό διαχειριστή.</p>
+  <div class="card"><div class="grid2"><div><label class="f" for="olp">Κωδικός διαχειριστή</label><input class="t" id="olp" type="password" autocomplete="current-password"></div>
+  <div style="display:flex;align-items:flex-end"><button class="btn" id="olGo" type="button">Εμφάνιση</button></div></div>
+  <div id="olOut" style="margin-top:14px;overflow-x:auto"></div></div>`;
+  m.insertBefore(box,m.firstChild);
+  const draw=async()=>{
+    const pw=$("#olp").value,out=$("#olOut");out.textContent="Φόρτωση…";
+    let r=null;try{r=await (await fetch(CONFIG.licApi+"/admin/list",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p:pw})})).json()}catch(e){}
+    if(!r){out.textContent="Δεν ήταν δυνατή η σύνδεση με την υπηρεσία αδειών.";return}
+    if(!r.ok){out.textContent="Λάθος κωδικός διαχειριστή.";return}
+    if(!r.users.length){out.textContent="Δεν υπάρχουν ακόμα αγορές.";return}
+    const d=x=>x?new Date(x).toLocaleDateString("el-GR"):"";
+    out.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;color:var(--mute)"><th>Ημερομηνία</th><th>Όνομα χρήστη</th><th>Επιχείρηση</th><th>Email</th><th>Τηλέφωνο</th><th>ΑΦΜ / ΦΠΑ</th><th>Ποσό</th><th>Κατάσταση</th></tr>`+
+    r.users.map(x=>`<tr style="border-top:1px solid var(--line)"><td>${d(x.created)}${x.mode==="test"?' <small style="color:var(--yel)">ΔΟΚΙΜΗ</small>':""}</td><td><code>${esc(x.u)}</code></td><td>${esc(x.biz)}</td><td>${esc(x.email)}</td><td>${esc(x.phone)}</td><td>${esc(x.vat)}</td><td>${x.amount!=null?esc(x.amount+" "+(x.currency||"")):""}</td>
+    <td><button class="btn sm ${x.active===false?"":"sec"}" type="button" data-olu="${esc(x.u)}" data-ola="${x.active===false?1:0}">${x.active===false?"Ενεργοποίηση":"Απενεργοποίηση"}</button></td></tr>`).join("")+`</table>`;
+    out.querySelectorAll("[data-olu]").forEach(b=>b.onclick=async()=>{
+      b.disabled=true;try{await fetch(CONFIG.licApi+"/admin/set",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p:pw,u:b.dataset.olu,active:b.dataset.ola==="1"})})}catch(e){}draw()});
+  };
+  $("#olGo").onclick=draw;
+};
 
 /* ---------- Όροι, υποστήριξη, αποποιήσεις ---------- */
 const BRANDS=()=>CONFIG.brand;
