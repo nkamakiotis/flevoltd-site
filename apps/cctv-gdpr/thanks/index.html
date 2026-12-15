@@ -45,6 +45,7 @@ async function go(n){
   if(r&&r.err==="not_paid"&&n<6){setTimeout(()=>go(n+1),2500);return}
   if(!r||!r.ok){if(n<3){setTimeout(()=>go(n+1),2500);return}
     fail("Η πληρωμή σας καταχωρίστηκε, αλλά τα στοιχεία πρόσβασης δεν εμφανίστηκαν αυτή τη στιγμή. Ανανεώστε τη σελίδα σε λίγο ή επικοινωνήστε μαζί μας: θα τα λάβετε την ίδια μέρα.");return}
+  try{localStorage.setItem("cctv:prefill",JSON.stringify({u:r.u,p:r.p,t:Date.now()}))}catch(e){}
   v.innerHTML=`<h1>Ευχαριστούμε!<br>Η άδειά σας <em>είναι ενεργή</em></h1>
   ${r.biz?`<p>Επιχείρηση: <span class="biz">${esc(r.biz)}</span></p>`:""}
   <p>Αυτά είναι τα στοιχεία σύνδεσης στην πλατφόρμα:</p>
@@ -54,7 +55,8 @@ async function go(n){
    <div class="row"><span>Χώρα</span><code style="font-size:16px;color:var(--ink)">Κύπρος</code></div>
   </div>
   <div class="warn">Κρατήστε τα στοιχεία: αποθηκεύστε τα σε PDF ή κάντε στιγμιότυπο οθόνης.</div>
-  <a class="btn" href="${APP}">Είσοδος στην πλατφόρμα</a>
+  <a class="btn" href="${APP}" target="_blank" rel="noopener">Είσοδος στην πλατφόρμα ↗</a>
+  <p style="font-size:13px;opacity:.75;margin-top:-4px">Η πλατφόρμα ανοίγει σε νέα καρτέλα, με τα στοιχεία ήδη συμπληρωμένα. Αυτή η σελίδα μένει ανοιχτή.</p>
   <button class="btn sec" onclick="print()">Αποθήκευση σε PDF</button>`;
   v.querySelectorAll("button[data-c]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.c);b.textContent="✓"}catch(e){b.textContent="Επιλέξτε το κείμενο"}setTimeout(()=>b.textContent="Αντιγραφή",1500)});
 }

@@ -3203,6 +3203,7 @@ async function onlineLogin(u,p,c){
 $("#lflagsBox").innerHTML=flagPicker("lflags",null);
 $$("#lflags [data-fc]").forEach(b=>b.onclick=()=>{const c=b.dataset.fc;$("#lc").value=c;LOGIN_C=c;$("#lerr").textContent="";
   $$("#lflags [data-fc]").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-checked",x===b)});applyLang()});
+try{const pf=JSON.parse(localStorage.getItem("cctv:prefill")||"null");if(pf&&Date.now()-pf.t<36e5){$("#lu").value=pf.u;$("#lp").value=pf.p;const cy=document.querySelector('#lflags [data-fc="CY"]');cy&&cy.click()}localStorage.removeItem("cctv:prefill")}catch(e){}
 $("#bOut").onclick=()=>{store.sset("cctv:session",null);location.reload()};
 $("#bAdmin").onclick=()=>renderAdmin();
 $$(".js-support").forEach(b=>b.onclick=e=>{e.preventDefault();showSupport()});
