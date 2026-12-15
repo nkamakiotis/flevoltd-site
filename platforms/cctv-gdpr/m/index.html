@@ -268,9 +268,9 @@ body:not(.gr) .gr,body.gr .cy{display:none !important}
   function fitAll(){S.forEach(function(s){var v=s.style.visibility;s.style.visibility="hidden";s.style.display="flex";fit(s);s.style.visibility=v})}
   function go(j){j=Math.max(0,Math.min(n-1,j));S[i].classList.remove("on");i=j;S[i].classList.add("on");
     ct.innerHTML="<b>"+(i+1)+"</b> / "+n;pg.style.width=((i+1)/n*100)+"%";pv.disabled=i===0;nx.disabled=i===n-1;document.body.classList.toggle("last",i===n-1);
-    try{history.replaceState(null,"","#"+(i+1))}catch(e){}}
+    try{history.replaceState(null,"","#"+(i+1))}catch(e){}try{localStorage.setItem("cctv-deck-pos",JSON.stringify({i:i,t:Date.now()}))}catch(e){}}
   var fsTried=false;
-  function fs(){if(fsTried)return;fsTried=true;var d=document.documentElement;
+  function fs(){return;if(fsTried)return;fsTried=true;var d=document.documentElement;
     try{var r=(d.requestFullscreen||d.webkitRequestFullscreen);if(r){var p=r.call(d);if(p&&p.then)p.then(function(){try{screen.orientation.lock("landscape")["catch"](function(){})}catch(e){}})["catch"](function(){})}}catch(e){}}
   function next(){fs();go(i+1)} function prev(){go(i-1)}
   nx.onclick=function(e){e.stopPropagation();next()};pv.onclick=function(e){e.stopPropagation();prev()};
@@ -287,7 +287,7 @@ body:not(.gr) .gr,body.gr .cy{display:none !important}
   var c0="cy";try{c0=localStorage.getItem("cctv-deck-c")||"cy"}catch(e){}if(/[?&#]gr/i.test(location.search+location.hash))c0="gr";if(/[?&#]cy/i.test(location.search+location.hash))c0="cy";setC(c0);
   var rot=document.getElementById("rot");rot.classList.add("show");rot.addEventListener("click",function(e){e.stopPropagation();fs();rot.classList.remove("show")});
   window.addEventListener("resize",setVh);window.addEventListener("orientationchange",function(){setTimeout(setVh,250)});
-  var h=parseInt((location.hash||"").replace(/\D/g,""),10);
+  var h=parseInt((location.hash||"").replace(/\D/g,""),10);if(!(h>0)){try{var sv=JSON.parse(localStorage.getItem("cctv-deck-pos")||"null");if(sv&&Date.now()-sv.t<1800000)h=sv.i+1}catch(e){}}
   setVh();go(h>0?h-1:0);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
   window.addEventListener("load",fitAll);
