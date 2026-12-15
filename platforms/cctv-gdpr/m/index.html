@@ -104,7 +104,15 @@ body:not(.gr) .gr,body.gr .cy{display:none !important}
 @keyframes turn{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(-90deg)}}
 @media (orientation:portrait){.rot.show{display:flex}}
 @media (orientation:portrait){
-  .split,.split.wide{grid-template-columns:1fr}.vis{display:none}.tiles{grid-template-columns:1fr 1fr}
+  .s{padding:calc(var(--vh)*15) 6vw calc(var(--vh)*8)}
+  .split,.split.wide{grid-template-columns:1fr;gap:calc(var(--vh)*6)}
+  .vis{display:flex}
+  .phone{height:calc(var(--vh)*62)}.signimg{height:calc(var(--vh)*66)}
+  .badge{width:calc(var(--vh)*46);height:calc(var(--vh)*46)}
+  .tiles,.tiles.t3,.tiles.t6{grid-template-columns:1fr 1fr;gap:calc(var(--vh)*2.4)}
+  .tile{padding:calc(var(--vh)*3) calc(var(--vh)*3) calc(var(--vh)*3.4)}
+  .p{max-width:none}
+  .bar .ct{margin-right:calc(var(--vh)*21)}
 }
 </style>
 </head>
@@ -116,9 +124,6 @@ body:not(.gr) .gr,body.gr .cy{display:none !important}
 <!-- 1 -->
 <section class="s center">
  <div class="in">
-  <svg class="cam a" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="60" fill="#FFD400"/><g fill="none"  stroke="#111" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 -5) rotate(-30 59 64)">
-<rect x="42" y="44" width="50" height="26" rx="1.5"/><rect x="33" y="50" width="9" height="14"/><polygon points="33,50 17,41 17,73 33,64"/>
-<rect x="70" y="70" width="12" height="6"/><path d="M73 76V91H101"/><path d="M80 76V84H101"/></g></svg>
   <h1 class="a">Έχετε <span class="lime">κάμερες;</span></h1>
   <p class="p a">Βεβαιωθείτε ότι είναι νόμιμες, <b>σε 10 λεπτά, από το κινητό σας.</b></p>
   <div class="ctry a" id="ctry"><button data-c="cy">Κύπρος</button><button data-c="gr">Ελλάδα</button></div><br><div class="go a">Πατήστε για να ξεκινήσουμε ›</div>
@@ -253,7 +258,7 @@ body:not(.gr) .gr,body.gr .cy{display:none !important}
 (function(){
   var S=[].slice.call(document.querySelectorAll(".s")),i=0,n=S.length,root=document.documentElement;
   var ct=document.getElementById("ct"),pg=document.getElementById("prog"),pv=document.getElementById("pv"),nx=document.getElementById("nx");
-  function setVh(){root.style.setProperty("--vh",(Math.min(window.innerHeight,window.innerWidth*0.72)/100)+"px");fitAll()}
+  function setVh(){var W=window.innerWidth,H=window.innerHeight,v=H>W?Math.min(W*1.12,H*0.62):Math.min(H,W*0.72);root.style.setProperty("--vh",(v/100)+"px");fitAll()}
   function fit(s){var el=s.querySelector(".in");if(!el)return;el.style.transform="none";
     var cs=getComputedStyle(s),aw=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=s.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
     var k=Math.min(1,ah/el.scrollHeight,aw/el.scrollWidth);if(k<0.995)el.style.transform="scale("+k.toFixed(3)+")"}
@@ -277,7 +282,7 @@ body:not(.gr) .gr,body.gr .cy{display:none !important}
   function setC(c){document.body.classList.toggle("gr",c==="gr");[].forEach.call(document.querySelectorAll("#ctry button"),function(b){b.classList.toggle("on",b.dataset.c===c)});try{localStorage.setItem("cctv-deck-c",c)}catch(e){}fitAll()}
   [].forEach.call(document.querySelectorAll("#ctry button"),function(b){b.addEventListener("click",function(e){e.stopPropagation();setC(b.dataset.c)})});
   var c0="cy";try{c0=localStorage.getItem("cctv-deck-c")||"cy"}catch(e){}if(/[?&#]gr/i.test(location.search+location.hash))c0="gr";if(/[?&#]cy/i.test(location.search+location.hash))c0="cy";setC(c0);
-  var rot=document.getElementById("rot");rot.classList.add("show");rot.onclick=function(){rot.classList.remove("show")};
+  var rot=document.getElementById("rot");rot.onclick=function(){rot.classList.remove("show")};
   window.addEventListener("resize",setVh);window.addEventListener("orientationchange",function(){setTimeout(setVh,250)});
   var h=parseInt((location.hash||"").replace(/\D/g,""),10);
   setVh();go(h>0?h-1:0);
