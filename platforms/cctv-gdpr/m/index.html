@@ -124,6 +124,9 @@ body:not(.gr) .gr,body.gr .cy{display:none !important}
 <!-- 1 -->
 <section class="s center">
  <div class="in">
+  <svg class="cam a" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="60" fill="#FFD400"/><g fill="none"  stroke="#111" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 -5) rotate(-30 59 64)">
+<rect x="42" y="44" width="50" height="26" rx="1.5"/><rect x="33" y="50" width="9" height="14"/><polygon points="33,50 17,41 17,73 33,64"/>
+<rect x="70" y="70" width="12" height="6"/><path d="M73 76V91H101"/><path d="M80 76V84H101"/></g></svg>
   <h1 class="a">Έχετε <span class="lime">κάμερες;</span></h1>
   <p class="p a">Βεβαιωθείτε ότι είναι νόμιμες, <b>σε 10 λεπτά, από το κινητό σας.</b></p>
   <div class="ctry a" id="ctry"><button data-c="cy">Κύπρος</button><button data-c="gr">Ελλάδα</button></div><br><div class="go a">Πατήστε για να ξεκινήσουμε ›</div>
@@ -251,7 +254,7 @@ body:not(.gr) .gr,body.gr .cy{display:none !important}
 <div class="rot" id="rot">
  <svg viewBox="0 0 64 100" aria-hidden="true"><rect x="4" y="4" width="56" height="92" rx="10" fill="none" stroke="#C6FF00" stroke-width="5"/><rect x="24" y="84" width="16" height="4" rx="2" fill="#C6FF00"/></svg>
  <p>Γυρίστε το κινητό<br>οριζόντια</p>
- <small>Πατήστε για συνέχεια όπως είναι</small>
+ <small>Πατήστε για να συνεχίσετε</small>
 </div>
 
 <script>
@@ -282,7 +285,7 @@ body:not(.gr) .gr,body.gr .cy{display:none !important}
   function setC(c){document.body.classList.toggle("gr",c==="gr");[].forEach.call(document.querySelectorAll("#ctry button"),function(b){b.classList.toggle("on",b.dataset.c===c)});try{localStorage.setItem("cctv-deck-c",c)}catch(e){}fitAll()}
   [].forEach.call(document.querySelectorAll("#ctry button"),function(b){b.addEventListener("click",function(e){e.stopPropagation();setC(b.dataset.c)})});
   var c0="cy";try{c0=localStorage.getItem("cctv-deck-c")||"cy"}catch(e){}if(/[?&#]gr/i.test(location.search+location.hash))c0="gr";if(/[?&#]cy/i.test(location.search+location.hash))c0="cy";setC(c0);
-  var rot=document.getElementById("rot");rot.onclick=function(){rot.classList.remove("show")};
+  var rot=document.getElementById("rot");rot.classList.add("show");rot.addEventListener("click",function(e){e.stopPropagation();fs();rot.classList.remove("show")});
   window.addEventListener("resize",setVh);window.addEventListener("orientationchange",function(){setTimeout(setVh,250)});
   var h=parseInt((location.hash||"").replace(/\D/g,""),10);
   setVh();go(h>0?h-1:0);
