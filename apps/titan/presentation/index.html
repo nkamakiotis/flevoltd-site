@@ -140,7 +140,11 @@ body.back .layer{transform:perspective(1800px) translateX(-9%) rotateY(24deg) sc
 #cv.on .cvbig{opacity:1;transform:none}
 #cv .cvbig b{font-family:var(--fh);font-size:clamp(40px,4.2vw,80px);line-height:.9;color:var(--lime);text-shadow:0 0 40px rgba(198,255,0,.5)}
 #cv .cvbig span{font-family:var(--fh);font-size:clamp(20px,1.9vw,34px);color:#e8eef3}
-@media(max-width:820px){#cv .cvrow{grid-template-columns:1fr 1fr}#cv .cvrow .cvline{display:none}}
+@media(max-width:820px),(max-height:560px){#cv{overflow-y:auto;display:block!important;align-items:flex-start!important;justify-content:flex-start!important}#cv .cvw{justify-content:flex-start;height:auto;min-height:100%;padding:6px 0 24px;gap:14px}
+#cv .cvname{font-size:30px}#cv .cvrow{grid-template-columns:1fr 1fr;gap:10px;margin-top:0}#cv .cvrow .cvline{display:none}
+#cv .cvc{min-height:0;padding:12px 8px;gap:10px;grid-template-rows:auto 64px auto;border-radius:10px;border-top-width:5px}
+#cv .cvtag{font-size:11px;letter-spacing:1.5px;padding:4px 8px}#cv .cvc b{font-size:18px}#cv .cvlogo{border-radius:8px}
+#cv .cvbig b{font-size:44px}#cv .cvbig span{font-size:18px}#cv .cvbig{gap:10px}}
 @media (prefers-reduced-motion:reduce){#cv *{animation:none!important;transition:none!important}}
 </style>
 <section class="layer" id="cv"><div class="cvfloor"></div><div class="cvw">
@@ -206,7 +210,10 @@ body.back .layer{transform:perspective(1800px) translateX(-9%) rotateY(24deg) sc
 #goal .cyc text{font-family:var(--fh);font-weight:800;fill:#fff}
 #goal .spin{animation:cvspin 18s linear infinite;transform-origin:300px 300px}
 @keyframes cvspin{to{transform:rotate(360deg)}}
-@media(max-width:900px){#goal .gg{grid-template-columns:1fr}}
+@media(max-width:900px),(max-height:560px){#goal{overflow-y:auto;display:block!important;align-items:flex-start!important;justify-content:flex-start!important}#goal .gw{justify-content:flex-start;height:auto;min-height:100%;padding:6px 0 24px;gap:12px}
+#goal .gg{grid-template-columns:1fr;gap:12px}#goal h2{font-size:28px}#goal .gk{font-size:13px;letter-spacing:3px}
+#goal .gp{padding:12px 14px;gap:10px;border-left-width:6px}#goal .gh{font-size:20px}#goal .tile svg{height:44px}#goal .tile b{font-size:14px}#goal .op{font-size:24px}#goal .op svg{height:40px!important}
+#goal .gr{padding:10px 6px}#goal .cyc{max-height:none;flex:none}}
 @media (prefers-reduced-motion:reduce){#goal *{animation:none!important;transition:none!important}}
 </style>
 <section class="layer" id="goal"><div class="gw">
@@ -229,7 +236,7 @@ body.back .layer{transform:perspective(1800px) translateX(-9%) rotateY(24deg) sc
     </div></div>
   </div>
   <div class="gr"><div class="gh"><i style="color:var(--lime);font-style:normal">③</i> Process cycle</div>
-   <svg class="cyc" viewBox="20 -6 560 580">
+   <svg class="cyc" viewBox="0 -6 600 580">
     <defs><marker id="gah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c6ff00"/></marker>
     <radialGradient id="gcg"><stop offset="0" stop-color="rgba(198,255,0,.22)"/><stop offset="1" stop-color="rgba(198,255,0,0)"/></radialGradient></defs>
     <path class="arc" d="M375.2 93.3A220 220 0 0 1 473.4 164.6" fill="none" stroke="#c6ff00" stroke-width="6" marker-end="url(#gah)"/><path class="arc" d="M519.9 307.7A220 220 0 0 1 482.4 423.0" fill="none" stroke="#c6ff00" stroke-width="6" marker-end="url(#gah)"/><path class="arc" d="M360.6 511.5A220 220 0 0 1 239.4 511.5" fill="none" stroke="#c6ff00" stroke-width="6" marker-end="url(#gah)"/><path class="arc" d="M117.6 423.0A220 220 0 0 1 80.1 307.7" fill="none" stroke="#c6ff00" stroke-width="6" marker-end="url(#gah)"/><path class="arc" d="M126.6 164.6A220 220 0 0 1 224.8 93.3" fill="none" stroke="#c6ff00" stroke-width="6" marker-end="url(#gah)"/>
@@ -339,11 +346,11 @@ function showScreen(s,prev){const b=$('#bub'),f=$('#frame'),p=$('#path');b.class
  bubT=setTimeout(()=>{$('#bt').textContent=s.role;b.style.setProperty('--rc',RC[s.role]||'#ffd400');$('#bx').textContent=s.text;placeBub(s,g);requestAnimationFrame(()=>b.classList.add('vis'))},devChanged?1000:(s.cur?800:350))}
 const RC={'Inspector':'#c6ff00','Team leader':'#ff9f43','Plant':'#ff4fd8','Group':'#38c8ff'};
 const next=()=>show(i<STEPS.length-1?i+1:0),prev=()=>{if(i>0)show(i-1)};
-addEventListener('wheel',e=>{e.preventDefault();const now=Date.now(),gap=now-lastWheel;lastWheel=now;if(Math.abs(e.deltaY)<4)return;if(gap<260||now-stepAt<650)return;e.deltaY>0?next():prev()},{passive:false});
+addEventListener('wheel',e=>{const sl=e.target.closest&&e.target.closest('.layer');if(sl&&sl.scrollHeight>sl.clientHeight+4){const atB=sl.scrollTop+sl.clientHeight>=sl.scrollHeight-2,atT=sl.scrollTop<=0;if((e.deltaY>0&&!atB)||(e.deltaY<0&&!atT))return}e.preventDefault();const now=Date.now(),gap=now-lastWheel;lastWheel=now;if(Math.abs(e.deltaY)<4)return;if(gap<260||now-stepAt<650)return;e.deltaY>0?next():prev()},{passive:false});
 addEventListener('keydown',e=>{if(['ArrowDown','ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}else if(['ArrowUp','ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}else if(e.key==='Home')show(0);else if(e.key==='End')show(STEPS.length-1)});
-let ty=null,tx=null;addEventListener('touchstart',e=>{ty=e.touches[0].clientY;tx=e.touches[0].clientX},{passive:true});
+let ty=null,tx=null;let tsl=null;addEventListener('touchstart',e=>{ty=e.touches[0].clientY;tx=e.touches[0].clientX;const sl=e.target.closest&&e.target.closest('.layer');tsl=sl&&sl.scrollHeight>sl.clientHeight+4?[sl,sl.scrollTop<=0,sl.scrollTop+sl.clientHeight>=sl.scrollHeight-2]:null},{passive:true});
 addEventListener('touchmove',e=>{if(!e.target.closest('a'))e.preventDefault()},{passive:false});
-addEventListener('touchend',e=>{if(ty==null)return;const dy=ty-e.changedTouches[0].clientY,dx=tx-e.changedTouches[0].clientX;ty=null;if(Date.now()-stepAt<350)return;if(Math.abs(dy)>40||Math.abs(dx)>40){(Math.abs(dx)>Math.abs(dy)?dx:dy)>0?next():prev()}},{passive:true});
+addEventListener('touchend',e=>{if(ty==null)return;const dy=ty-e.changedTouches[0].clientY,dx=tx-e.changedTouches[0].clientX;ty=null;if(Date.now()-stepAt<350)return;if(tsl&&Math.abs(dy)>=Math.abs(dx)&&((dy>0&&!tsl[2])||(dy<0&&!tsl[1])))return;if(Math.abs(dy)>40||Math.abs(dx)>40){(Math.abs(dx)>Math.abs(dy)?dx:dy)>0?next():prev()}},{passive:true});
 document.addEventListener('click',e=>{if(e.target.closest('a,button,#bot,#top'))return;next()});
 $('#bn').onclick=next;$('#bp').onclick=prev;$('#again').onclick=e=>{e.stopPropagation();show(0)};
 Object.values(IMGS).forEach(u=>{const im=new Image();im.src=u});
