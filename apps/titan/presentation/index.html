@@ -196,7 +196,7 @@ body.back .layer{transform:perspective(1800px) translateX(-9%) rotateY(24deg) sc
 @keyframes gbal{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 #goal .gr{background:linear-gradient(155deg,#1d252d,#0c1014);border:2px solid #34404c;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;opacity:0;transform:rotateY(-35deg) translateX(80px);transform-origin:right center;transition:transform 1s cubic-bezier(.2,.8,.2,1.1) .3s,opacity .7s .3s}
 #goal.on .gr{opacity:1;transform:none}
-#goal .gr .gh{margin-top:4px}
+#goal .gr .gh{margin-top:4px;align-self:flex-start;padding-left:clamp(14px,1.4vw,26px)}#goal .gr{position:relative}
 #goal .cyc{width:100%;max-height:clamp(380px,62vh,640px)}
 #goal .cyc .arc{stroke-dasharray:14 10;animation:gflow 1.2s linear infinite}
 @keyframes gflow{to{stroke-dashoffset:-24}}
@@ -229,7 +229,7 @@ body.back .layer{transform:perspective(1800px) translateX(-9%) rotateY(24deg) sc
     </div></div>
   </div>
   <div class="gr"><div class="gh"><i style="color:var(--lime);font-style:normal">③</i> Process cycle</div>
-   <svg class="cyc" viewBox="20 2 560 560">
+   <svg class="cyc" viewBox="20 -6 560 580">
     <defs><marker id="gah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c6ff00"/></marker>
     <radialGradient id="gcg"><stop offset="0" stop-color="rgba(198,255,0,.22)"/><stop offset="1" stop-color="rgba(198,255,0,0)"/></radialGradient></defs>
     <path class="arc" d="M375.2 93.3A220 220 0 0 1 473.4 164.6" fill="none" stroke="#c6ff00" stroke-width="6" marker-end="url(#gah)"/><path class="arc" d="M519.9 307.7A220 220 0 0 1 482.4 423.0" fill="none" stroke="#c6ff00" stroke-width="6" marker-end="url(#gah)"/><path class="arc" d="M360.6 511.5A220 220 0 0 1 239.4 511.5" fill="none" stroke="#c6ff00" stroke-width="6" marker-end="url(#gah)"/><path class="arc" d="M117.6 423.0A220 220 0 0 1 80.1 307.7" fill="none" stroke="#c6ff00" stroke-width="6" marker-end="url(#gah)"/><path class="arc" d="M126.6 164.6A220 220 0 0 1 224.8 93.3" fill="none" stroke="#c6ff00" stroke-width="6" marker-end="url(#gah)"/>
