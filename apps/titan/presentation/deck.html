@@ -23,7 +23,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 #chips .sg.cur{flex:1.55;background:var(--sc);border-color:var(--sc);color:#000;box-shadow:0 0 26px var(--sc)}
 #chips .sg.cur .dv{opacity:1}
 #chips .sg i{position:absolute;left:0;bottom:0;height:5px;width:0;background:#000;opacity:.35;transition:width .5s}
-#chap{position:fixed;left:0;right:0;top:var(--top);bottom:var(--bot);z-index:15;pointer-events:none;display:none;overflow:hidden;perspective:1600px}
+#chap{position:fixed;left:0;right:0;top:var(--top);bottom:var(--bot);z-index:15;pointer-events:auto;cursor:pointer;display:none;overflow:hidden;perspective:1600px}
 #chap.show{display:block}
 #chap .cp{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,color-mix(in srgb,var(--sc) 22%,#07090b),#07090b 65%);transform-origin:left center;animation:chin .55s cubic-bezier(.2,.8,.2,1) both}
 #chap.hide .cp{animation:chout .6s cubic-bezier(.6,0,.8,.4) both}
@@ -35,6 +35,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 #chap .h{font-family:var(--fh);font-weight:900;font-size:clamp(48px,8.5vw,150px);line-height:.95;color:#fff;margin:.12em 0 .25em}
 #chap .cs{display:flex;gap:14px;flex-wrap:wrap}
 #chap .c{font-family:var(--fm);font-weight:800;font-size:clamp(13px,1.45vw,26px);padding:.45em .9em;border-radius:8px;letter-spacing:.08em;color:#000}
+#chap .hint{position:absolute;right:5vw;bottom:2.5vh;font-family:var(--fm);font-weight:700;font-size:clamp(12px,1.1vw,18px);letter-spacing:.2em;color:#8a96a3;animation:chh 1.6s ease-in-out infinite}@keyframes chh{50%{opacity:.35}}
 #chap .bar{position:absolute;left:5vw;right:5vw;bottom:8vh;display:flex;gap:10px}
 #chap .bar div{flex:1}
 #chap .bar span{display:block;font-family:var(--fm);font-weight:700;font-size:clamp(10px,1vw,18px);color:#6c7784;margin-bottom:10px;white-space:nowrap;letter-spacing:.05em}
@@ -647,8 +648,15 @@ $('#chips').innerHTML=SEC.map((x,j)=>`<div class="sg" data-sec="${j}" style="--s
 $('#chips').addEventListener('click',e=>{const g=e.target.closest('.sg');if(!g)return;const j=+g.dataset.sec;const k=STEPS.findIndex((_,q)=>secOf(q)===j);if(k>=0)show(k)});
 const chap=document.createElement('div');chap.id='chap';document.body.appendChild(chap);let chT=null,chT2=null;
 function chapter(j){const x=SEC[j];clearTimeout(chT);clearTimeout(chT2);chap.style.setProperty('--sc',x.c);chap.className='';
- chap.innerHTML=`<div class="cp"><div class="num">0${j+1}</div><div class="tt"><div class="k">SECTION ${j+1} OF 5</div><div class="h">${x.n}</div><div class="cs"><span class="c" style="background:${x.c}">${x.w}</span><span class="c" style="background:${x.dv=='MOBILE'?'#c6ff00':'#38c8ff'}">${x.d} ${x.dv}</span></div></div><div class="bar">${SEC.map((y,q)=>`<div class="${q<j?'d':q==j?'c':''}"><span>${q+1} ${y.n.toUpperCase()}</span><i></i></div>`).join('')}</div></div>`;
- void chap.offsetWidth;chap.classList.add('show');chT=setTimeout(()=>{chap.classList.add('hide');chT2=setTimeout(()=>{chap.className=''},600)},1700)}
+ chap.innerHTML=`<div class="cp"><div class="num">0${j+1}</div><div class="tt"><div class="k">SECTION ${j+1} OF 5</div><div class="h">${x.n}</div><div class="cs"><span class="c" style="background:${x.c}">${x.w}</span><span class="c" style="background:${x.dv=='MOBILE'?'#c6ff00':'#38c8ff'}">${x.d} ${x.dv}</span></div></div><div class="bar">${SEC.map((y,q)=>`<div class="${q<j?'d':q==j?'c':''}"><span>${q+1} ${y.n.toUpperCase()}</span><i></i></div>`).join('')}</div><div class="hint">CLICK TO CONTINUE ›</div></div>`;
+ void chap.offsetWidth;chap.classList.add('show')}
+const chOpen=()=>chap.classList.contains('show')&&!chap.classList.contains('hide');
+function chClose(){if(!chOpen())return false;chap.classList.add('hide');clearTimeout(chT2);chT2=setTimeout(()=>{chap.className=''},600);return true}
+chap.addEventListener('click',e=>{e.stopPropagation();chClose()});
+addEventListener('keydown',e=>{if(chOpen()&&['ArrowRight','ArrowDown','PageDown',' ','Enter','ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();chClose()}},true);
+addEventListener('wheel',e=>{if(chOpen()){e.preventDefault();e.stopImmediatePropagation();if(Math.abs(e.deltaY)>10)chClose()}},{capture:true,passive:false});
+addEventListener('touchend',e=>{if(chOpen()&&!e.target.closest('#chap')){e.stopImmediatePropagation();chClose()}},true);
+document.addEventListener('click',e=>{if(chOpen()&&e.target.closest('#bot button,#bn,#bp')){e.preventDefault();e.stopImmediatePropagation();chClose()}},true);
 function rail(n){const j=secOf(n);document.querySelectorAll('#chips .sg').forEach((g,q)=>{g.classList.toggle('cur',q===j);g.classList.toggle('done',j>=0&&q<j||j<0&&n>STEPS.length/2&&false);const bar=g.querySelector('i');if(q===j){const idx=STEPS.map((_,k)=>k).filter(k=>secOf(k)===j),p=(idx.indexOf(n)+1)/idx.length;bar.style.width=(p*100).toFixed(1)+'%'}else bar.style.width='0'})}
 $('#pim').src=IMGS['m02_map'];$('#dim').src=IMGS['a03_charts']||IMGS['h06_diff'];
 const IW={m:[390,844],d:[1280,760],f:[2530,9630]};let Z={k:1,ox:0,oy:0};
