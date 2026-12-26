@@ -830,7 +830,7 @@ function base(e){for(const k of['sea','town','str','net','find','lab'])G[k].clea
  if(!off.has('town'))towns(e,G.town);
  if(!off.has('str')){const s=(c,h,w,d)=>{ln(c,'#8fc3d4',w,{opacity:.75,dashArray:d}).addTo(G.str);hit(c,h,G.str)};K.tre.forEach(c=>s(c,t('tre'),2.2));[...K.ara,...(e==='cop'?K.ara0:ot?K.ara1:[])].forEach(c=>s(c,t('ara'),1.6));K.tek.forEach(x=>s(x[0],t('tes'),1.6,x[2]?'3 6':null))}
  if(!off.has('net')){const N=G.net,cl=(c)=>bySrc?Q[c[1]]:AQ,nm=c=>t(c[2]?'pot':'rec')+(e==='byz'?'<small>'+t('byg')+'</small>':'')+'<small>'+t('q_'+c[1])+', '+c[4]+' m</small>';
-  if(gr){K.can.filter(c=>c[2]).forEach(c=>wire(c[0],cl(c),2.6,nm(c),1,N));K.tbr.forEach(c=>wire(c,AQ,2.6,t('pot')+'<small>'+t('q_x')+'</small>',1,N));K.can.filter(c=>!c[2]).forEach(c=>wire(c[0],cl(c),4,nm(c),0,N))}
+  if(gr){K.can.filter(c=>c[2]).forEach(c=>wire(c[0],cl(c),2.6,nm(c),1,N));if(ot)K.tbr.forEach(c=>wire(c,AQ,2.6,t('pot')+'<small>'+t('q_x')+'</small>',1,N));K.can.filter(c=>!c[2]).forEach(c=>wire(c[0],cl(c),4,nm(c),0,N))}
   if(e==='now')K.can.filter(c=>!c[2]).forEach(c=>{ln(c[0],AQ,2.4,{opacity:.65}).addTo(N);hit(c[0],nm(c),N)});
   if(e==='anc'){wire(CL,bySrc?Q.n:AQ,3,t('cla'),1,N);K.can.filter(c=>c[1]==='n'&&!c[2]).forEach(c=>wire(c[0],cl(c),4,nm(c),0,N))}
   if(e==='byz')wire(BS,bySrc?Q.n:AQ,3.4,t('ust'),1,N);
